@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProStore Pro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loader" class="loader"></div>
+
+<header>
+  <h2>ProStore</h2>
+
+  <input type="text" id="search" placeholder="Search product...">
+
+  <div class="header-right">
+    <button onclick="toggleDark()">🌙</button>
+    <a href="admin.html">Admin</a>
+    <a href="#" id="wishlistBtn">❤️ (<span id="wishCount">0</span>)</a>
+    <a href="#" id="cartBtn">🛒 (<span id="cartCount">0</span>)</a>
+  </div>
+</header>
+
+<section class="categories">
+  <button onclick="filterCategory('all')">All</button>
+  <button onclick="filterCategory('Electronics')">Electronics</button>
+  <button onclick="filterCategory('Accessories')">Accessories</button>
+</section>
+
+<section class="container" id="products"></section>
+
+<div id="cartModal" class="modal"></div>
+<div id="wishModal" class="modal"></div>
+
+<footer>
+  © 2026 ProStore Pro
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header>
+<h2>Admin Dashboard</h2>
+<a href="index.html">Back to Store</a>
+</header>
+
+<section class="admin-stats">
+<h3>Sales Summary</h3>
+<p>Total Orders: <span id="totalOrders">0</span></p>
+<p>Total Revenue: $<span id="totalRevenue">0</span></p>
+
+<h4>Filter Orders by Date:</h4>
+<input type="date" id="startDate">
+<input type="date" id="endDate">
+<button onclick="filterOrders()">Filter</button>
+
+<canvas id="salesChart" width="400" height="200"></canvas>
+</section>
+
+<section class="admin-add">
+<h3>Add New Product</h3>
+<input id="name" placeholder="Product Name">
+<input id="price" placeholder="Price">
+<input id="image" placeholder="Image URL">
+<select id="category">
+<option value="Electronics">Electronics</option>
+<option value="Accessories">Accessories</option>
+</select>
+<button onclick="addProduct()">Add Product</button>
+</section>
+
+<script src="script.js"></script>
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+function addProduct(){
+let name=document.getElementById("name").value;
+let price=document.getElementById("price").value;
+let image=document.getElementById("image").value;
+let category=document.getElementById("category").value;
+
+products.push({id:Date.now(),name,price:Number(price),image,category});
+localStorage.setItem("products",JSON.stringify(products));
+alert("Product Added");
+updateStats();
+}
+
+const totalOrdersEl = document.getElementById("totalOrders");
+const totalRevenueEl = document.getElementById("totalRevenue");
+const ctx = document.getElementById('salesChart').getContext('2d');
+let salesChart;
+
+function updateStats(filteredOrders){
+orders = filteredOrders || JSON.parse(localStorage.getItem("orders")) || [];
+let totalOrders = orders.length;
+let totalRevenue = orders.reduce((acc,o)=>acc+o.total,0);
+totalOrdersEl.innerText = totalOrders;
+totalRevenueEl.innerText = totalRevenue;
+
+// Category-wise Revenue
+let categories = {};
+orders.forEach(o=>{
+    o.items.forEach(item=>{
+        categories[item.category] = (categories[item.category] || 0) + item.price;
+    });
+});
+
+if(salesChart) salesChart.destroy();
+salesChart = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: Object.keys(categories),
+datasets: [{
+label: 'Revenue $',
+data: Object.values(categories),
+backgroundColor: ['rgba(230,57,70,0.7)','rgba(29,53,87,0.7)'],
+borderColor:['rgba(230,57,70,1)','rgba(29,53,87,1)'],
+borderWidth:1
+}]
+},
+options:{
+responsive:true,
+plugins:{legend:{display:true}},
+animation:{duration:1000}
+}
+});
+}
+
+// Filter Orders by Date
+function filterOrders(){
+let start = document.getElementById("startDate").value;
+let end = document.getElementById("endDate").value;
+if(!start || !end) return updateStats();
+
+let filtered = orders.filter(o=>{
+let date = new Date(o.date);
+return date >= new Date(start) && date <= new Date(end);
+});
+updateStats(filtered);
+}
+
+updateStats();
+</script>
+
+</body>
+</html>
